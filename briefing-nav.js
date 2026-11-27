@@ -80,7 +80,10 @@
   var searchStyle = document.createElement("style");
   searchStyle.textContent = [
     ".brief-search{position:sticky;top:0;z-index:20;max-width:736px;margin:0 auto;padding:10px 28px;box-sizing:border-box;background:#fff;border-bottom:1px solid #e3e7ec}",
-    ".brief-search input{display:block;width:100%;box-sizing:border-box;padding:9px 14px;font:inherit;font-size:14px;color:#111;background:#fff;border:1px solid #1f4e79;border-radius:8px}",
+    ".brief-search-row{display:flex;gap:8px}",
+    ".brief-search input{flex:1;min-width:0;box-sizing:border-box;padding:9px 14px;font:inherit;font-size:14px;color:#111;background:#fff;border:1px solid #1f4e79;border-radius:8px}",
+    ".brief-latest{flex:none;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:bold;white-space:nowrap;color:#fff;background:#1f4e79;border-radius:8px;text-decoration:none}",
+    ".brief-latest:hover,.brief-latest:focus-visible{background:#14344f}",
     ".brief-results{position:absolute;top:100%;left:28px;right:28px;max-height:70vh;overflow-y:auto;background:#fff;border:1px solid #cfd8e3;border-radius:0 0 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}",
     ".brief-count{padding:8px 14px;font-size:12px;color:#666;border-bottom:1px solid #eef1f5}",
     ".brief-results a{display:block;padding:10px 14px;text-decoration:none;color:#222;border-bottom:1px solid #eef1f5}",
@@ -104,7 +107,22 @@
   var panel = document.createElement("div");
   panel.className = "brief-results";
   panel.hidden = true;
-  bar.appendChild(input);
+  var row = document.createElement("div");
+  row.className = "brief-search-row";
+  row.appendChild(input);
+  // 지난 브리핑에서만 최신 브리핑으로 가는 버튼을 보인다.
+  var latest = DATES[DATES.length - 1];
+  if (latest > current) {
+    var jump = document.createElement("a");
+    jump.className = "brief-latest";
+    jump.href = encodeURIComponent(latest + SUFFIX);
+    jump.textContent = "최신 " + latest.slice(5).replace("-", ".") + " »";
+    jump.title = "최신 브리핑 (" + latest + ")으로 이동";
+    jump.setAttribute("aria-label", jump.title);
+    row.appendChild(jump);
+    if (window.matchMedia("(max-width:520px)").matches) input.placeholder = "전체 브리핑 검색";
+  }
+  bar.appendChild(row);
   bar.appendChild(panel);
   document.body.insertBefore(bar, document.body.firstChild);
 
